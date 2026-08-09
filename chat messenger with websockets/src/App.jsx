@@ -11,12 +11,17 @@ function App() {
     const message = inputRef.current.value;
     if (message.trim() !== '') {
       socket.emit('message', message);
-      setMessages(prevMessages => [...prevMessages, message]);
       inputRef.current.value = '';
     }
   }
 
-  useEffect(() => {});
+  useEffect(() => {
+    socket.on('message', (newMessage) => {
+      setMessages(prev => [...prev,newMessage]);
+    });
+
+    return () => socket.off("message");
+  },[]);
 
   return (
     <div className="flex flex-col-reverse w-full min-h-screen">
@@ -24,9 +29,11 @@ function App() {
         <input ref={inputRef} type="text" placeholder="Type a message..." className="flex-1 bg-white text-mauve-12 w-full h-full rounded-2xl placeholder:text-mauve-8 focus:outline-none" />
         <button className="bg-mauve-600 text-white px-4 py-2 rounded-2xl hover:bg-mauve-700 focus:outline-none" onClick={submitMessage}>Submit</button>
       </div>
-      {messages.map((message,index) => (
+      <div className="flex flex-col w-[40px] h-full items-center justify-center">
+        {messages.map((message,index) => (
         <MessageText key={index} message={message} />
-      ))}
+        ))}
+      </div>
     </div>
   )
 }
